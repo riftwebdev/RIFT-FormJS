@@ -1,0 +1,29 @@
+{
+  "name": "riftweb-form-js",
+  "version": "1.0.0",
+  "description": "Automated jQuery Ajax Forms for Laravel",
+  "main": "src/riftweb-form-api.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://gitlab.com/riftwebdev/riftweb-form-js.git"
+  },
+  "keywords": [
+    "riftweb",
+    "riftwebdev",
+    "js",
+    "jquery",
+    "sweetalert2",
+    "laravel",
+    "form",
+    "ajax"
+  ],
+  "author": "RIFT | Web Development",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://gitlab.com/riftwebdev/riftweb-form-js/issues"
+  },
+  "homepage": "https://gitlab.com/riftwebdev/riftweb-form-js#readme"
+}
