@@ -25,5 +25,8 @@
   "bugs": {
     "url": "https://gitlab.com/riftwebdev/riftweb-form-js/issues"
   },
+  "dependencies": {
+    "sweetalert2": "^11.10.5"
+  },
   "homepage": "https://gitlab.com/riftwebdev/riftweb-form-js#readme"
 }
