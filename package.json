@@ -1,6 +1,6 @@
 {
   "name": "riftweb-form-js",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Automated jQuery Ajax Forms for Laravel",
   "main": "src/riftweb-form-api.js",
   "scripts": {
