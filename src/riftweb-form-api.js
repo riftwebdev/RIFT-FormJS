@@ -1,4 +1,8 @@
 import Swal from 'sweetalert2';
+import $ from 'jquery';
+require('bootstrap-notify')
+
+window.body = $('body');
 
 window.submitForm = function submitForm(url, method, action, formData, type, update, notify_time = 5000, isCalendar = false) {
     $.ajax({
