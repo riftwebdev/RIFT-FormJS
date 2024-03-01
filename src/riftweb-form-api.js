@@ -170,6 +170,10 @@ window.formNotify = function formNotify(type, status, page_type, notify_time = 5
 body.on('submit', '.ajax', function (e) {
     e.preventDefault();
 
+    if (typeof tinymce !== 'undefined') {
+        tinymce.triggerSave();
+    }
+
     let url = $(this).attr('action');
     let method = $(this).attr('method');
     let action = $(this).attr('data-action');
