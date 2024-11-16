@@ -1,11 +1,9 @@
+import Swal from 'sweetalert2';
 import $ from 'jquery';
 import 'bootstrap-notify';
 
-window.jQuery = $;
-window.$ = $;
-
-window.jQuery = $;
-window.$ = $;
+// Ensure jQuery is available globally for plugins that might require it
+global.jQuery = $;
 
 
 window.body = $('body');
