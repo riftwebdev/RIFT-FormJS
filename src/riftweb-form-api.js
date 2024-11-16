@@ -1,10 +1,18 @@
 import Swal from 'sweetalert2';
 import $ from 'jquery';
+
 require('bootstrap-notify')
 
 window.body = $('body');
 
-window.submitForm = function submitForm(url, method, action, formData, type, update, notify_time = 5000, isCalendar = false) {
+window.ajaxFormSubmit = function ajaxFormSubmit(
+    url,
+    method,
+    action,
+    formData,
+    type,
+    notificationTimer = 5000
+) {
     $.ajax({
         url: url,
         type: method,
@@ -15,12 +23,19 @@ window.submitForm = function submitForm(url, method, action, formData, type, upd
         processData: false,
         contentType: false,
         data: formData,
-        success: function (response) {
+        beforeSend: function () {
+            window.riftWebFormApiBeforeSendCallback?.();
+
             $('.ajaxFormError').remove();
+        },
+        success: function (response) {
             if (type === 'auth') {
                 location.reload();
             }
+
             if (response.status === 'success' || response.status === 'true' || response.status === true) {
+                window.riftWebFormApiSuccessCallback?.(response);
+
                 if (response.data.update && response.data.update.length > 0) {
                     $.each(response.data.update, function (i, v) {
                         let el = $('#' + i);
@@ -36,7 +51,7 @@ window.submitForm = function submitForm(url, method, action, formData, type, upd
                     });
                 }
 
-                if (response.data.datatable && response.data.datatable.length > 0) {
+                if (typeof DataTable !== 'undefined' && response.data.datatable && response.data.datatable.length > 0) {
                     $.each(response.data.datatable, function (i, v) {
                         $('#' + v).DataTable().ajax.reload();
                     });
@@ -52,110 +67,126 @@ window.submitForm = function submitForm(url, method, action, formData, type, upd
                     setTimeout(function () {
                         if (response.data.redirect === 'refresh') {
                             location.reload()
-                        } else {
-                            window.location.href = response.data.redirect;
+                            return;
                         }
-                    }, notify_time);
+
+                        window.location.href = response.data.redirect;
+                    }, notificationTimer);
                 }
 
-                $('.modal').modal('hide');
+                if (typeof $.fn.modal === 'function') {
+                    $('.modal').modal('hide');
+                }
 
-                window.formNotify(action, response.status === 'success', type, notify_time);
-            } else {
-                window.formNotify(action, false, type, notify_time);
+                window.ajaxFormNotification(type, 'success', action, notificationTimer);
+                return;
             }
+
+            window.riftWebFormApiErrorCallback?.(response);
+
+            window.ajaxFormNotification(type, 'error', action, notificationTimer);
         },
         error: function (err) {
-            $('.ajaxFormError').remove();
-            window.formNotify(action, false, type, notify_time);
-            if (err.status === 422) {
-                // when status code is 422, it's a validation issue
+            window.riftWebFormApiErrorCallback?.(err);
 
-                $('#success_message').fadeIn().html(err.responseJSON.message);
-
-                // display errors on each form field
+            window.ajaxFormNotification(type, 'error', action, notificationTimer);
+            if (err?.status === 422) {
                 $.each(err.responseJSON.errors, function (i, error) {
                     let el = $(document).find('[name="' + i + '"]');
-                    el.after($('<div class="ajaxFormError alert alert-danger mt-2"><span>' + error[0].replace(i.replace('_', ' '), el.attr('data-title')) + '</span></div></div>'));
+                    el.after($('<div class="ajaxFormError alert alert-danger mt-2"><span class="svg-icon svg-icon-danger svg-icon-2hx"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><rect opacity="0.3" x="2" y="2" width="20" height="20" rx="10" fill="black"/><rect x="11" y="14" width="7" height="2" rx="1" transform="rotate(-90 11 14)" fill="black"/><rect x="11" y="17" width="2" height="2" rx="1" transform="rotate(-90 11 17)" fill="black"/></svg></span><div class="d-flex flex-column"><h4 class="mb-1 text-dark">Alerta</h4><span>' + error[0].replace(i.replace('_', ' '), el.attr('data-title')) + '</span></div></div>'));
                 });
             }
         },
         complete: function () {
+            window.riftWebFormApiCompleteCallback?.();
         }
     });
 }
 
-window.swalFormAction = function swalFormAction(
-    action,
-    type,
+window.formApiActionAlert = function formApiActionAlert(
     url,
     method,
+    type,
+    action,
     formData,
-    update,
-    notifyTime = 2500
+    notificationTimer = 2500
 ) {
-    if (action === 'patch' || action === 'delete') {
-        let status = 'warning';
-
-        let notificationParams = window.getNotifyParams(action, status, type);
-        Swal.fire({
-            icon: 'warning',
-            title: notificationParams.title,
-            text: notificationParams.description,
-            showCancelButton: true,
-            showCloseButton: false,
-            confirmButtonText: notificationParams.button,
-            cancelButtonText: notificationParams.cancel
-        }).then((result) => {
-            if (result.isConfirmed) {
-                submitForm(url, method, action, formData, type, update, notifyTime);
-            }
-        });
-    } else {
-        submitForm(url, method, action, formData, type, update, notifyTime);
+    if (action !== 'patch' && action !== 'delete') {
+        ajaxFormSubmit(url, method, action, formData, type, notificationTimer);
+        return;
     }
+
+    const notificationParams = window.getNotificationTranslationParameters(type, action, 'warning');
+
+    Swal.fire({
+        icon: 'warning',
+        title: notificationParams.title,
+        text: notificationParams.description,
+        showCancelButton: true,
+        showCloseButton: false,
+        confirmButtonText: notificationParams.button,
+        cancelButtonText: notificationParams.cancel
+    }).then((result) => {
+        if (result.isConfirmed) {
+            ajaxFormSubmit(url, method, action, formData, type, notificationTimer);
+        }
+    });
 }
 
-window.getNotifyParams = function getNotifyParams(type, status, page_type) {
-    if (status === true || status === 'true') {
-        status = 'success';
-    }
-    if (status === false || status === 'false') {
-        status = 'error';
+window.getNotificationTranslationParameters = function getNotificationTranslationParameters(
+    type,
+    action,
+    status
+) {
+
+    if (
+        typeof window?.language === 'undefined' ||
+        typeof window?.language[type] === 'undefined' ||
+        typeof window?.language[type]['notifications'] === 'undefined' ||
+        typeof window?.language[type]['notifications'][action] === 'undefined' ||
+        typeof window?.language[type]['notifications'][action][status] === 'undefined'
+    ) {
+        console.error('RIFT Form API: Translations not found [' + type + '][' + action + '][' + status + ']');
     }
 
-    let notifyParams = {
-        title: '<strong>' + window.language[page_type]['notifications'][type][status]['title'] + "</strong>",
-        description: window.language[page_type]['notifications'][type][status]['description'],
-        button: window.language[page_type]['notifications'][type][status]['button'] ?? '',
-        cancel: window.language['general']['cancel']
+    const title = window.language?.[type]?.notifications?.[action]?.[status]?.title ?? 'Translation not found';
+    const description = window.language?.[type]?.notifications?.[action]?.[status]?.description ?? 'Translation not found';
+    const button = window.language?.[type]?.notifications?.[action]?.[status]?.button ?? 'Translation not found';
+    const cancel = window.language?.general?.cancel ?? 'Translation not found';
+
+    let notificationParameters = {
+        title: "<strong>" + title + "</strong>",
+        description: description,
+        button: button,
+        cancel: cancel
     };
 
     if (status === 'success') {
-        notifyParams.icon = 'ci-check-circle';
-        notifyParams.type = 'success';
+        notificationParameters.icon = 'ci-check-circle';
+        notificationParameters.type = 'success';
     } else {
-        notifyParams.icon = 'ci-close-circle';
-        notifyParams.type = 'danger';
+        notificationParameters.icon = 'ci-close-circle';
+        notificationParameters.type = 'danger';
     }
 
-    return notifyParams;
+    return notificationParameters;
 }
 
-window.formNotify = function formNotify(type, status, page_type, notify_time = 5000) {
-    if (status !== false && status !== 'error') {
-        status = 'success';
-    }
-
-    let params = getNotifyParams(type, status, page_type);
+window.ajaxFormNotification = function ajaxFormNotification(
+    type,
+    status,
+    action,
+    notificationTimer = 5000
+) {
+    const notificationParameters = getNotificationTranslationParameters(type, action, status);
 
     $.notify({
-        icon: params.icon,
-        title: params.title,
-        message: "<br>" + params.description
+        icon: notificationParameters.icon,
+        title: notificationParameters.title,
+        message: "<br>" + notificationParameters.description
     }, {
         element: 'body',
-        type: params.type,
+        type: notificationParameters.type,
         animate: {
             enter: 'animated flipInY',
             exit: 'animated flipOutY'
@@ -164,35 +195,42 @@ window.formNotify = function formNotify(type, status, page_type, notify_time = 5
             from: 'bottom',
             align: 'right'
         },
-        delay: notify_time
+        delay: notificationTimer
     });
 }
-body.on('submit', '.ajax', function (e) {
+body.on('submit', 'form.ajax', function (e) {
     e.preventDefault();
+
+    // validate the form
+    if (!this.checkValidity()) {
+        console.log('RIFT Form API: Form is invalid');
+        if (typeof window.riftWebFormApiErrorCallback === 'function') {
+            window.riftWebFormApiErrorCallback();
+        }
+        return;
+    }
 
     if (typeof tinymce !== 'undefined') {
         tinymce.triggerSave();
     }
 
-    let url = $(this).attr('action');
-    let method = $(this).attr('method');
-    let action = $(this).attr('data-action');
-    let type = $(this).attr('data-type');
-    let update = $(this).attr('data-update');
+    const url = $(this).attr('action');
+    const method = $(this).attr('method');
+    const action = $(this).attr('data-action');
+    const type = $(this).attr('data-type');
     let formData = new FormData($(this).get(0));
 
     /* Special Stuff */
-    $(this).find('[data-ckeditor]').each(function (i) {
+    $(this).find('[data-ckeditor]').each(function () {
         formData.append($(this).attr('name'), $('div[data-id=' + $(this).attr('data-ckeditor') + ']').html())
     });
 
-    swalFormAction(
-        action,
-        type,
+    formApiActionAlert(
         url,
         method,
+        type,
+        action,
         formData,
-        update,
         2500
     );
 });
