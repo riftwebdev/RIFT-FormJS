@@ -1,7 +1,6 @@
 import Swal from 'sweetalert2';
 import $ from 'jquery';
-
-require('bootstrap-notify')
+import 'bootstrap-notify';
 
 window.body = $('body');
 
