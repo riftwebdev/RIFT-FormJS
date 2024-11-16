@@ -111,7 +111,7 @@ window.formApiActionAlert = function formApiActionAlert(
     formData,
     notificationTimer = 2500
 ) {
-    if (action !== 'patch' && action !== 'delete') {
+    if (action !== 'update' && action !== 'delete') {
         ajaxFormSubmit(url, method, action, formData, type, notificationTimer);
         return;
     }
