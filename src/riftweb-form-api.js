@@ -1,12 +1,6 @@
 import Swal from 'sweetalert2';
-import $ from 'jquery';
-import 'bootstrap-notify';
 
-// Ensure jQuery is available globally for plugins that might require it
-global.jQuery = $;
-
-
-window.body = $('body');
+window.body = window.$('body');
 
 window.ajaxFormSubmit = function ajaxFormSubmit(
     url,
@@ -16,11 +10,11 @@ window.ajaxFormSubmit = function ajaxFormSubmit(
     type,
     notificationTimer = 5000
 ) {
-    $.ajax({
+    window.$.ajax({
         url: url,
         type: method,
         headers: {
-            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            'X-CSRF-TOKEN': window.$('meta[name="csrf-token"]').attr('content')
         },
         dataType: 'json',
         processData: false,
@@ -29,7 +23,7 @@ window.ajaxFormSubmit = function ajaxFormSubmit(
         beforeSend: function () {
             window.riftWebFormApiBeforeSendCallback?.();
 
-            $('.ajaxFormError').remove();
+            window.$('.ajaxFormError').remove();
         },
         success: function (response) {
             if (type === 'auth') {
@@ -40,8 +34,8 @@ window.ajaxFormSubmit = function ajaxFormSubmit(
                 window.riftWebFormApiSuccessCallback?.(response);
 
                 if (response.data.update && response.data.update.length > 0) {
-                    $.each(response.data.update, function (i, v) {
-                        let el = $('#' + i);
+                    window.$.each(response.data.update, function (i, v) {
+                        let el = window.$('#' + i);
                         if (el.length > 0) {
                             el.html(v);
                         }
@@ -49,20 +43,20 @@ window.ajaxFormSubmit = function ajaxFormSubmit(
                 }
 
                 if (response.data.scroll && response.data.scroll.length > 0) {
-                    $('html, body').animate({
-                        scrollTop: $('#' + response.data.scroll).offset().top
+                    window.$('html, body').animate({
+                        scrollTop: window.$('#' + response.data.scroll).offset().top
                     });
                 }
 
                 if (typeof DataTable !== 'undefined' && response.data.datatable && response.data.datatable.length > 0) {
-                    $.each(response.data.datatable, function (i, v) {
-                        $('#' + v).DataTable().ajax.reload();
+                    window.$.each(response.data.datatable, function (i, v) {
+                        window.$('#' + v).DataTable().ajax.reload();
                     });
                 }
 
                 if (response.data.remove && response.data.remove.length > 0) {
-                    $.each(response.data.remove, function (i, v) {
-                        $('#' + v).remove();
+                    window.$.each(response.data.remove, function (i, v) {
+                        window.$('#' + v).remove();
                     })
                 }
 
@@ -77,8 +71,8 @@ window.ajaxFormSubmit = function ajaxFormSubmit(
                     }, notificationTimer);
                 }
 
-                if (typeof $.fn.modal === 'function') {
-                    $('.modal').modal('hide');
+                if (typeof window.$.fn.modal === 'function') {
+                    window.$('.modal').modal('hide');
                 }
 
                 window.ajaxFormNotification(type, 'success', action, notificationTimer);
@@ -94,9 +88,9 @@ window.ajaxFormSubmit = function ajaxFormSubmit(
 
             window.ajaxFormNotification(type, 'error', action, notificationTimer);
             if (err?.status === 422) {
-                $.each(err.responseJSON.errors, function (i, error) {
-                    let el = $(document).find('[name="' + i + '"]');
-                    el.after($('<div class="ajaxFormError alert alert-danger mt-2"><span class="svg-icon svg-icon-danger svg-icon-2hx"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><rect opacity="0.3" x="2" y="2" width="20" height="20" rx="10" fill="black"/><rect x="11" y="14" width="7" height="2" rx="1" transform="rotate(-90 11 14)" fill="black"/><rect x="11" y="17" width="2" height="2" rx="1" transform="rotate(-90 11 17)" fill="black"/></svg></span><div class="d-flex flex-column"><h4 class="mb-1 text-dark">Alerta</h4><span>' + error[0].replace(i.replace('_', ' '), el.attr('data-title')) + '</span></div></div>'));
+                window.$.each(err.responseJSON.errors, function (i, error) {
+                    let el = window.$(document).find('[name="' + i + '"]');
+                    el.after(window.$('<div class="ajaxFormError alert alert-danger mt-2"><span class="svg-icon svg-icon-danger svg-icon-2hx"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><rect opacity="0.3" x="2" y="2" width="20" height="20" rx="10" fill="black"/><rect x="11" y="14" width="7" height="2" rx="1" transform="rotate(-90 11 14)" fill="black"/><rect x="11" y="17" width="2" height="2" rx="1" transform="rotate(-90 11 17)" fill="black"/></svg></span><div class="d-flex flex-column"><h4 class="mb-1 text-dark">Alerta</h4><span>' + error[0].replace(i.replace('_', ' '), el.attr('data-title')) + '</span></div></div>'));
                 });
             }
         },
@@ -183,7 +177,7 @@ window.ajaxFormNotification = function ajaxFormNotification(
 ) {
     const notificationParameters = getNotificationTranslationParameters(type, action, status);
 
-    $.notify({
+    window.$.notify({
         icon: notificationParameters.icon,
         title: notificationParameters.title,
         message: "<br>" + notificationParameters.description
@@ -217,15 +211,15 @@ body.on('submit', 'form.ajax', function (e) {
         tinymce.triggerSave();
     }
 
-    const url = $(this).attr('action');
-    const method = $(this).attr('method');
-    const action = $(this).attr('data-action');
-    const type = $(this).attr('data-type');
-    let formData = new FormData($(this).get(0));
+    const url = window.$(this).attr('action');
+    const method = window.$(this).attr('method');
+    const action = window.$(this).attr('data-action');
+    const type = window.$(this).attr('data-type');
+    let formData = new FormData(window.$(this).get(0));
 
     /* Special Stuff */
-    $(this).find('[data-ckeditor]').each(function () {
-        formData.append($(this).attr('name'), $('div[data-id=' + $(this).attr('data-ckeditor') + ']').html())
+    window.$(this).find('[data-ckeditor]').each(function () {
+        formData.append(window.$(this).attr('name'), window.$('div[data-id=' + window.$(this).attr('data-ckeditor') + ']').html())
     });
 
     formApiActionAlert(
