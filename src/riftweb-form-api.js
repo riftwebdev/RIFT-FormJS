@@ -7,6 +7,33 @@ import axios from 'axios';
 const getCSRFToken = () =>
     document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
+// Add this function before the formSubmit function
+window.getNotificationTranslationParameters = (type, action, status) => {
+    if (
+        typeof window?.riftFormTranslations === 'undefined' ||
+        !window.riftFormTranslations[type]?.notifications?.[action]?.[status]
+    ) {
+        console.error(`RIFT Form API: Translations not found [${type}][${action}][${status}]`);
+    }
+
+    return {
+        title: `<strong>${
+            window.riftFormTranslations?.[type]?.notifications?.[action]?.[status]?.title ||
+            'Translation not found'
+        }</strong>`,
+        description:
+            window.riftFormTranslations?.[type]?.notifications?.[action]?.[status]?.description ||
+            'Translation not found',
+        button:
+            window.riftFormTranslations?.[type]?.notifications?.[action]?.[status]?.button ||
+            'Translation not found',
+        cancel:
+            window.riftFormTranslations?.general?.cancel ||
+            'Cancel',
+        type: status === 'success' ? 'success' : 'error'
+    };
+};
+
 // Form submit handler
 window.formSubmit = async (url, method, action, formData, type, notificationTimer = 5000) => {
     try {
