@@ -183,7 +183,7 @@ window.formNotification = (type, status, action, notificationTimer = 5000) => {
 };
 
 // Form submission handler
-document.querySelectorAll('form.ajax').forEach(form => {
+document.querySelectorAll('form.riftweb-form').forEach(form => {
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
