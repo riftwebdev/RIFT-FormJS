@@ -11,21 +11,21 @@ const getCSRFToken = () =>
 window.getNotificationTranslationParameters = (type, action, status) => {
     if (
         typeof window?.riftFormTranslations === 'undefined' ||
-        !window.riftFormTranslations[type]?.notifications?.[action]?.[status]
+        !window.riftFormTranslations[type]?.[action]?.[status]
     ) {
         console.error(`RIFT Form API: Translations not found [${type}][${action}][${status}]`);
     }
 
     return {
         title: `<strong>${
-            window.riftFormTranslations?.[type]?.notifications?.[action]?.[status]?.title ||
+            window.riftFormTranslations?.[type]?.[action]?.[status]?.title ||
             'Translation not found'
         }</strong>`,
         description:
-            window.riftFormTranslations?.[type]?.notifications?.[action]?.[status]?.description ||
+            window.riftFormTranslations?.[type]?.[action]?.[status]?.description ||
             'Translation not found',
         button:
-            window.riftFormTranslations?.[type]?.notifications?.[action]?.[status]?.button ||
+            window.riftFormTranslations?.[type]?.[action]?.[status]?.button ||
             'Translation not found',
         cancel:
             window.riftFormTranslations?.general?.cancel ||
