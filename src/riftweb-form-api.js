@@ -17,10 +17,10 @@ window.getNotificationTranslationParameters = (type, action, status) => {
     }
 
     return {
-        title: `<strong>${
+        title: `${
             window.riftFormTranslations?.[type]?.[action]?.[status]?.title ||
             'Translation not found'
-        }</strong>`,
+        }`,
         description:
             window.riftFormTranslations?.[type]?.[action]?.[status]?.description ||
             'Translation not found',
