@@ -1,6 +1,6 @@
 {
   "name": "riftweb-form-js",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "description": "Vanilla JS Automatic Forms for Laravel",
   "main": "src/riftweb-form-api.js",
   "type": "module",

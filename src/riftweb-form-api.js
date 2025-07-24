@@ -111,9 +111,11 @@ window.formSubmit = async (url, method, action, formData, type, notificationTime
             }
 
             // Close modals
-            document.querySelectorAll('.modal').forEach(modal => {
-                if (typeof modal.hide === 'function') modal.hide();
-            });
+            if (typeof $ === 'function' && typeof $.fn.modal === 'function') {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    $(modal).modal('hide');
+                });
+            }
 
             // Show success notification
             window.formNotification(type, 'success', action, notificationTimer);
